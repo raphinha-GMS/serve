@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Login e Registro</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+    }
+    input {
+      margin: 5px 0;
+      padding: 8px;
+      width: 200px;
+    }
+    button {
+      padding: 8px 16px;
+      cursor: pointer;
+    }
+    form {
+      margin-bottom: 30px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Login</h2>
+  <form id="loginForm">
+    <input name="username" placeholder="Usuário" required><br>
+    <input name="password" type="password" placeholder="Senha" required><br>
+    <button type="submit">Entrar</button>
+  </form>
+
+  <h3>Registrar novo usuário</h3>
+  <form id="registerForm">
+    <input name="username" placeholder="Novo usuário" required><br>
+    <input name="password" type="password" placeholder="Senha" required><br>
+    <button type="submit">Registrar</button>
+  </form>
+
+  <script>
+    // Função auxiliar para enviar requisições
+    async function enviarDados(url, dados) {
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(dados)
+        });
+
+        const texto = await res.text();
+        alert(texto);
+
+        return res.ok;
+      } catch (erro) {
+        alert("Erro de conexão com o servidor!");
+        console.error(erro);
+        return false;
+      }
+    }
+
+    // Login
+    document.getElementById("loginForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const form = new FormData(e.target);
+
+      const sucesso = await enviarDados("/login", {
+        username: form.get("username"),
+        password: form.get("password")
+      });
+
+      if (sucesso) {
+        window.location.href = "/";
+      }
+    };
+
+    // Registro
+    document.getElementById("registerForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const form = new FormData(e.target);
+
+      await enviarDados("/register", {
+        username: form.get("username"),
+        password: form.get("password")
+      });
+    };
+  </script>
+</body>
+</html>

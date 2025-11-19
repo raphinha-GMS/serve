@@ -1,0 +1,29 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Dashboard Admin</title>
+</head>
+<body>
+  <h2>Dashboard Admin</h2>
+  <button id="refresh">Atualizar Logs</button>
+  <pre id="logs" style="max-height:400px; overflow:auto; border:1px solid #ccc"></pre>
+
+  <script>
+    async function loadLogs() {
+      const res = await fetch("/admin/logs");
+      if(res.ok){
+        const logs = await res.json();
+        document.getElementById("logs").innerText =
+          logs.map(l => `${l.timestamp} | ${l.user} | ${l.action}`).join("\n");
+      } else {
+        document.getElementById("logs").innerText = "Erro ao carregar logs.";
+      }
+    }
+
+    document.getElementById("refresh").onclick = loadLogs;
+
+    loadLogs();
+  </script>
+</body>
+</html>
